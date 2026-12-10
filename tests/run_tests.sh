@@ -86,6 +86,10 @@ ASAN_OPTIONS=detect_leaks=0 build/h1v040
 "${CC:-cc}" -std=c99 -O1 -g -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=all -w \
     core/*.c tests/songmode.c -o build/h1songmode -lm
 ASAN_OPTIONS=detect_leaks=0 build/h1songmode
+# the grid PRESETS shows with the instrument's name
+"${CC:-cc}" -std=c99 -O1 -g -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=all -w \
+    core/*.c tests/grid.c -o build/h1grid -lm
+ASAN_OPTIONS=detect_leaks=0 build/h1grid
 # g_line against a distance worked out in floats at every pixel: never more than one ink level off
 "${CC:-cc}" -std=c99 -O1 -g -ffp-contract=off -fsanitize=address,undefined -fno-sanitize-recover=all -w \
     core/gfx.c tests/lines.c -o build/h1lines -lm
