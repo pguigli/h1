@@ -329,6 +329,8 @@ int seq_accent(int tick_in_bar);                 /* 2 the bar's first beat, 1 an
 enum { CUE_TILT, CUE_PIP, CUE_TURBO, CUE_ORBIT, CUE_COZY, CUE_KOI, CUE_HAUNT, NCUE };
 #define eng_cue(i) eng_post(EV_CUE, (i))
 uint32_t eng_cues(void);                         /* cues started so far (tests/eggs.c) */
+extern uint32_t eng_hushes;                      /* audio: one more each time a hush (HOME held) has cleared the sound:
+                                                  * an instrument's own tails (BARD's drone) go when it changes */
 
 void eng_init(uint32_t sample_rate);
 void eng_post(int type, int a);                  /* main loop -> audio, lock-free */

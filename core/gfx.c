@@ -32,6 +32,16 @@ void g_fade(int mul256)
         g_fb[i] = (uint8_t)((g_fb[i] * mul256) >> 8);
 }
 
+void g_darken(f32 x, f32 y, f32 w, f32 h, f32 k)
+{
+    int x0 = imax(0, ifloor(x + gox)), x1 = imin(FB_W, ifloor(x + gox + w));
+    int y0 = imax(0, ifloor(y + goy)), y1 = imin(FB_H, ifloor(y + goy + h)), xx, yy, mul = 256 - (int)(sat(k) * 256.0f);
+    G_POLL();
+    for (yy = y0; yy < y1; yy++)
+        for (xx = x0; xx < x1; xx++)
+            g_fb[yy * FB_W + xx] = (uint8_t)((g_fb[yy * FB_W + xx] * mul) >> 8);
+}
+
 static inline void set_level(f32 a)
 {
     a *= gdim;

@@ -193,7 +193,7 @@ to a DAW. Hold both again to go back. It's never kept, so the FM-1 always starts
 
 | Control | What it does |
 |---|---|
-| PRESETS | Instrument |
+| PRESETS | Instrument. With its name (PRESETS turned, at start, on HOME), a grid at the top shows all sixteen in PRESETS order, the one in hand filled; a knob turned sends it away |
 | ALGORITHM | One of the instrument's eight algorithms. Each keeps its own four knob settings |
 | KNOB 1–4 | Home screen: the instrument's four live modulations. Settings page: its four columns |
 | SELECT | Home screen: tempo. Settings page: next page. Writing steps: moves the cursor |
@@ -209,7 +209,7 @@ to a DAW. Hold both again to go back. It's never kept, so the FM-1 always starts
 | hold REC | Clear the loop or the pattern. With LAYERS on: clear what was recorded on the instrument in hand. Keep holding to three seconds and the screen asks `TAP REC: CLEAR ALL`: tap REC within three seconds to clear everything, or any other button to keep it |
 | hold PLAY | With LAYERS on: the layer view. The white keys are the layers: tap one to mute it, hold one to solo it, hold one and turn SELECT for its volume, hold one and press REC to clear it. A quick tap of PLAY still stops and starts |
 | hold PLAY, press OCT+ / OCT- / EDIT | SONG: OCT+ makes a part of the layers heard now (up to 16), OCT- takes the last part off, EDIT turns the song on and off. On, the loop plays one part a pass, in order, round and round |
-| hold HOME | Silence everything |
+| hold HOME | Silence everything at once: every note, the ECHO and SPACE tails and BARD's drone, and a playing loop or step pattern stops as PLAY stops it (PLAY starts it again). A metronome set to CLICK ON keeps time |
 | hold OCT − and OCT + | USB host for a keyboard, or back to the computer (a tap of both is the middle octave) |
 | hold SAVE | Reset the algorithm in hand: its four knobs go back to how they came (everything else saves by itself) |
 | hold SAVE for two seconds | Reset this instrument: every algorithm's knobs, and its FX, ENV, LFO and ARP pages |
