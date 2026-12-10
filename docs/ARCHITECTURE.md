@@ -189,8 +189,12 @@ echoes its input does not loop. A note-on or a knob goes out only while the USB 
 The saved state is version 9 (3344 bytes; 7 was never released). It has room for 16 instruments
 (`NSLOT`) of nine algorithms each, and keeps in `ninst` how many instruments it was saved with: on a
 load, the slots from there on come up as new, so adding an instrument (TILT and PLUNK) needs no new
-version; they are last in PRESETS so that an instrument's number, which a recorded note's part holds,
-never changed. Every older state is of fourteen instruments of eight algorithms (`H1Old`, read by offsets
+version; they are last in `insts[]` so that an instrument's number, which a recorded note's part holds,
+never changed. PRESETS does not follow those numbers: it steps through `PRESET_ORDER` in `ui.c`, the
+instruments by family (the synths, the bells, the bass, the recorded strings, the drums), and the grid it
+shows at the top follows the same order. A new instrument takes the next number and a place in that table
+(`tests/grid.c` checks it holds each instrument once). Every older state is of fourteen instruments of
+eight algorithms (`H1Old`, read by offsets
 only): each of its tables goes to the start of version 9's, its parts are read the old way, HOOVER's
 knobs and the instruments past the fourteen come up as new. Version 8 (3160 bytes) is version 6 and,
 after the knob table, each step note's velocity and layer and the sixteen layers. A loop saved by 0.2.2 is loop version 1, read the same way; h1 now writes version 2. A version 6 state (1880 bytes)

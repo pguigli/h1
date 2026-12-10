@@ -25,7 +25,8 @@ wait 200
 listen
 wait 100
 said HOME. DUST. WOW. MUFFLE. SWAY
-turn PRESET 1
+# (ORBIT: five on from COZY in PRESETS' order, by family)
+turn PRESET 5
 wait 200
 said ORBIT. NEBULA
 turn ALGO 1

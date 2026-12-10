@@ -446,6 +446,8 @@ EXPORT(rfm1_sim1_ctl) int32_t rfm1_sim1_ctl(int32_t role, sim1_ctl_t *out)
     int lo = 0, hi = 0;
     if (!booted || role < 0 || role >= NE - 1 || !out) return 0;
     out->value = h1_control(role, &lo, &hi, &nm, &tx);
+    if (role == H1_ENC_PRESET)                   /* (the slider in PRESETS' order, as the knob turns, not by number) */
+        out->value = h1_instrument_pos(out->value);
     out->lo = lo;
     out->hi = hi;
     put_str(out->name, sizeof out->name, nm);
@@ -454,7 +456,8 @@ EXPORT(rfm1_sim1_ctl) int32_t rfm1_sim1_ctl(int32_t role, sim1_ctl_t *out)
 }
 EXPORT(rfm1_sim1_ctl_set) void rfm1_sim1_ctl_set(int32_t role, int32_t v)
 {
-    if (booted && role >= 0 && role < NE - 1) h1_control_set(role, v);
+    if (booted && role >= 0 && role < NE - 1)
+        h1_control_set(role, role == H1_ENC_PRESET ? h1_instrument_at(v) : v);
 }
 EXPORT(rfm1_sim1_accent) int32_t rfm1_sim1_accent(void)
 {

@@ -193,7 +193,7 @@ to a DAW. Hold both again to go back. It's never kept, so the FM-1 always starts
 
 | Control | What it does |
 |---|---|
-| PRESETS | Instrument |
+| PRESETS | Instrument, by family: the synths (COZY TURBO PIP INK TIDE ORBIT HAUNT URCHIN), then KNOT KOI, LAVA, TWANG BARD and the drums (BONK TILT PLUNK). With the instrument's name (PRESETS turned, at start, on HOME), a grid at the top shows all sixteen in that order, the one in hand filled; a knob turned sends it away |
 | ALGORITHM | One of the instrument's eight algorithms. Each keeps its own four knob settings |
 | KNOB 1–4 | Home screen: the instrument's four live modulations. Settings page: its four columns |
 | SELECT | Home screen: tempo. Settings page: next page. Writing steps: moves the cursor |

@@ -29,7 +29,7 @@ FPS = 30
 
 
 def instruments():
-    """The instrument names, in PRESETS order, read from the core."""
+    """The instrument names, by number (insts[] in synth.c; PRESETS itself steps by family, ui.c PRESET_ORDER)."""
     core = os.path.join(ROOT, "core")
     table = open(os.path.join(core, "synth.c")).read()
     order = re.search(r"insts\[NINST\]\s*=\s*\{([^}]*)\}", table).group(1)

@@ -130,6 +130,9 @@ int h1_layers(void);                             /* 1 while LAYERS is on: record
 int h1_instrument_volume(int inst);              /* 0..100: the instrument's own volume (EDIT held, and SELECT) */
 int h1_volume_ring(void);                        /* the volume ring: 0 not up, 1 GLOBAL (MASTER), 2 INSTRUMENT */
 int h1_instrument_count(void);
+int h1_instrument_pos(int inst);                 /* its place in PRESETS' order (by family, not its number), 0.. */
+int h1_instrument_at(int pos);                   /* the instrument at that place (any pos: round and round) */
+const char *h1_instrument_code(int inst);        /* its two letters in the grid PRESETS shows */
 const char *h1_instrument_name(int i);
 const char *h1_knob_name(int inst, int k);       /* the four home-screen modulations */
 const char *h1_algo_name(int inst, int a);       /* eight per instrument, LAVA nine; "" past the last */

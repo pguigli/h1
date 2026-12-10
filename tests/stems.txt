@@ -11,7 +11,10 @@ wait 150
 key 16 up
 wait 1500
 tap REC
-turn PRESET 2
+# (KOI, PIP, LAVA: the same three as before PRESETS' order by family, in the same
+# time as the 80 ms a step the old turns took)
+turn PRESET 9 10
+wait 70
 wait 800
 tap REC
 key 19 down
@@ -19,7 +22,8 @@ wait 300
 key 19 up
 wait 1500
 tap REC
-turn PRESET 3
+turn PRESET -7 10
+wait 170
 wait 800
 tap REC
 key 7 down
@@ -27,7 +31,8 @@ wait 400
 key 7 up
 wait 1200
 tap REC
-turn PRESET 4
+turn PRESET 8 10
+wait 240
 wait 800
 usbwav stems.wav
 wait 3000
