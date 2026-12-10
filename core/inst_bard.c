@@ -55,6 +55,7 @@ static struct {
 static Svf drone_f, nose_f;
 static SmpR drone_r[3];
 static f32 drone_s[2], drone_lv, drone_hold, wheel_ph;
+static uint32_t hush_seen;                       /* eng_hushes as the drone last saw it */
 static volatile int sounding;
 
 static void bard_block(const Blk *b)
@@ -234,6 +235,12 @@ static void bard_post(const Blk *b, f32 *l, f32 *r, int n)
     f32 want, k, lo, bp;
     int i, j;
     if (n > CTRL) n = CTRL;
+    if (hush_seen != eng_hushes) {               /* a hush (HOME held): the drone gone at once, not held and run down */
+        hush_seen = eng_hushes;
+        drone_hold = drone_lv = 0.0f;
+        drone_s[0] = drone_s[1] = 0.0f;
+        sounding = 0;
+    }
     if (sounding)
         drone_hold = B_DHOLD;
     else if (drone_hold > 0.0f)

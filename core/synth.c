@@ -7,6 +7,7 @@
 
 void fx_init(f32 sr);
 void fx_block(f32 *l, f32 *r, const InstParams *ip, f32 bpm);
+void fx_clear(int part);
 
 f32 sin_tab[SIN_N + 1];
 H1State st;
@@ -191,6 +192,19 @@ static const Blk *lay_set(int part, int lay);
 volatile f32 eng_bend, eng_wheel;
 static volatile int vcap = NVOICE;
 static int fast_rel;
+/* A hush (HOME held; not a CC 123 from MIDI, which only lets the notes go): everything stops at once, without a
+ * click. The sequencer stops as PLAY stops it, and the mix goes down to nothing over HUSH_DOWN control blocks
+ * (about 20 ms). Under it, a part a block (all at once would make one block long): the voices that were sounding
+ * are wiped as a change of instrument wipes them, with the rumble filter and BARD's drone; then the echo, the
+ * room and the wiped voices' strings are emptied. The mix stays at nothing for HUSH_HOLD blocks, while what holds
+ * a sample (PIP's CRUNCH) lets go of it, and comes back over HUSH_UP blocks, so that a note played meanwhile comes
+ * in without a click. */
+#define HUSH_DOWN 28
+#define HUSH_HOLD 6
+#define HUSH_UP 4
+static int hush_n;                               /* control blocks of a hush left, 0: none */
+static uint32_t hush_ser[NVOICE], hush_wiped;    /* each voice's note count as the hush began; the voices wiped */
+uint32_t eng_hushes;                             /* how many hushes have cleared everything (instruments' own tails) */
 static f32 load_s;
 static uint32_t load_t;
 void eng_load(int pct)
@@ -1356,6 +1370,38 @@ static void panic(int from_midi)
         }
 }
 
+/* HOME held, after the panic: the mix taken down, and what sounds now wiped under it (block()) */
+static void hush_start(void)
+{
+    int i;
+    for (i = 0; i < NVOICE; i++)
+        hush_ser[i] = voices[i].serial;
+    hush_n = HUSH_DOWN + HUSH_HOLD + HUSH_UP;
+}
+
+/* the mix at nothing: each voice that was sounding as the hush began, as a change of instrument leaves it (a
+ * voice a new note has taken since is let be) */
+static void hush_wipe(void)
+{
+    int v, j;
+    hush_wiped = 0;
+    for (v = 0; v < NVOICE; v++) {
+        uint32_t serial = voices[v].serial;
+        uint8_t *p = (uint8_t *)&voices[v];
+        if (voices[v].stage && serial != hush_ser[v])
+            continue;
+        for (j = 0; j < (int)sizeof(Voice); j++)
+            p[j] = 0;
+        voices[v].serial = serial;
+        voices[v].idx = (uint8_t)v;
+        hush_wiped |= 1u << v;
+    }
+    sub_l = sub_r = 0.0f;                        /* (the rumble filter: what it held would go into the echo) */
+    click_env = 0.0f;
+    cue_p = 0;
+    eng_hushes++;
+}
+
 /* one layer: its notes, in the loop and in the steps, and the layer itself (the layer view: a key and REC) */
 static APART void clear_layer(int lay)
 {
@@ -1399,7 +1445,15 @@ static void handle(uint32_t e)
     switch (type) {
     case EV_NOTE_ON: live_note(a & 127, 1, vel ? vel : 127, midi); break;
     case EV_NOTE_OFF: live_note(a & 127, 0, 0, midi); break;
-    case EV_PANIC: panic(a & 1); cue_p = 0; break;
+    case EV_PANIC:
+        panic(a & 1);
+        cue_p = 0;
+        if (!(a & 1)) {                          /* HOME held (a CC 123 lets the notes go and no more): */
+            if (st.seq[0] == SEQ_STEP ? step_playing : loop_state >= LOOP_ARMED)
+                handle((uint32_t)EV_PLAY << 8);  /* the sequencer stopped, as PLAY stops it */
+            hush_start();
+        }
+        break;
     case EV_CUE: cue_start(a); break;
     case EV_SUSTAIN: sustain(a & 1); break;
     case EV_CLEAR_LAY: clear_layer(a); break;
@@ -2188,6 +2242,41 @@ static void block(f32 *L, f32 *R)
             L[n] += c;
             R[n] += c;
         }
+    }
+    if (hush_n > 0) {                            /* a hush (hush_start): the mix and the stems down, cleared, back up */
+        int d = hush_n - HUSH_HOLD - HUSH_UP, h = hush_n - HUSH_UP, s;   /* blocks of the fade, of the silence left */
+        f32 g[CTRL], gg, dg;
+        if (d > 0) {                             /* down in a straight line, d/HUSH_DOWN to (d - 1)/HUSH_DOWN */
+            gg = (f32)d * (1.0f / HUSH_DOWN);
+            dg = -(1.0f / HUSH_DOWN) / (f32)CTRL;
+        } else if (h > 0)
+            gg = dg = 0.0f;
+        else {                                   /* back up, a straight line again */
+            gg = (f32)(HUSH_UP - hush_n) * (1.0f / HUSH_UP);
+            dg = (1.0f / HUSH_UP) / (f32)CTRL;
+        }
+        for (n = 0; n < CTRL; n++) {
+            gg += dg;
+            g[n] = gg < 0.0f ? 0.0f : gg > 1.0f ? 1.0f : gg;
+            L[n] *= g[n];
+            R[n] *= g[n];
+        }
+        if (stem_ok[stem_w])
+            for (s = 0; s < NSTEM * 2; s++)
+                for (n = 0; n < CTRL; n++)
+                    stem_b[stem_w][s >> 1][s & 1][n] *= g[n];
+        if (d == 1)                              /* at nothing from here: a part a block */
+            hush_wipe();
+        else if (h == HUSH_HOLD)
+            fx_clear(0);                         /* the echo */
+        else if (h == HUSH_HOLD - 1)
+            fx_clear(1);                         /* the room, TONE */
+        else if (h == HUSH_HOLD - 2)
+            for (s = 0; s < NVOICE; s++)         /* the strings (TWANG, BARD) of the voices wiped */
+                if ((hush_wiped >> s & 1u) && !voices[s].stage)   /* (not one a new note took meanwhile) */
+                    for (n = 0; n < KS_LEN; n++)
+                        ks_line[s][0][n] = ks_line[s][1][n] = 0.0f;
+        hush_n--;
     }
 }
 
