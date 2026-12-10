@@ -44,6 +44,28 @@ void fx_init(f32 sr)
     }
 }
 
+/* A hush (HOME held): the echo's and the room's tails gone, as at power-on. The engine calls it once the
+ * mix has been turned down to nothing, so the cut is not heard as a click: part 0 the echo, part 1 the room
+ * and TONE, in two blocks (64 KB and 44 KB to write). */
+void fx_clear(int part)
+{
+    uint32_t i;
+    int c;
+    if (part == 0) {
+        for (i = 0; i < ECHO_N; i++)
+            echo_buf[i] = 0;
+        echo_lp = echo_ol = echo_or = 0.0f;
+        return;
+    }
+    for (i = 0; i < REV_TOTAL; i++)
+        rev_buf[i] = 0.0f;
+    for (c = 0; c < 2; c++) {
+        tone_s[c][0] = tone_s[c][1] = 0.0f;
+        for (i = 0; i < NCOMB; i++)
+            comb_f[c][i] = 0.0f;
+    }
+}
+
 /* The read position is worked out in whole samples first and only the fraction is a float:
  * echo_w counts up for as long as the unit is on, and (f32)echo_w - delay lost the fraction
  * after about 13 minutes, then whole samples, so the echo went grainy until a restart. */
