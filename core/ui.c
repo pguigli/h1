@@ -256,6 +256,12 @@ static int accel(int enc, int d)
     return d * m;
 }
 
+/* each instrument's two letters in the grid PRESETS shows, by its number (TIDE and TILT apart) */
+static const char PRESET_CODE[NINST][3] = {"CO", "OR", "KO", "HA", "TD", "PI", "BO", "UR",
+                                           "TW", "LA", "KN", "IN", "BA", "TU", "TL", "PL"};
+
+const char *h1_instrument_code(int inst) { return inst >= 0 && inst < NINST ? PRESET_CODE[inst] : ""; }
+
 static APART void set_instrument(int i)
 {
     int hint = seq.mode == SEQ_LOOP && (seq.loop_state == LOOP_PLAY || seq.loop_state == LOOP_IDLE);
@@ -943,6 +949,7 @@ static void set_knob(int i, int v)
     uint8_t *k = &KNOBS_NOW(st.inst)[i], was = *k;
     *k = (uint8_t)iclamp(v, 0, 100);
     knob_touch[i] = 0.0f;
+    name_t = maxf(name_t, 1.05f);                /* (the name and the grid, if still up, make way for the strip) */
     mark_dirty();
     if (*k != was && eng_midi_fn)                /* out as CC 20-23, as they come in */
         eng_mout3(0xB0u, (uint8_t)(20 + i), (uint8_t)((*k * 127 + 50) / 100));
@@ -1155,7 +1162,7 @@ static void draw_name(void)
     scale = 1.0f + 0.14f * (1.0f - ease_out(t / 0.14f));
     a = t < 0.6f ? 1.0f : 1.0f - smooth01((t - 0.6f) / 0.45f);
     size *= scale;
-    y = 120.0f - size * 0.5f;
+    y = 120.0f - size * 0.5f + (st.hud ? 14.0f : 0.0f);   /* (a pinned knob strip: the grid under it, the name lower) */
     if (t < 0.075f) {                            /* the flash: a white band, the name cut out of it */
         g_mode(G_PAINT);
         g_rect(0.0f, y - 16.0f, 240.0f, size + 32.0f, 1.0f);
@@ -1169,6 +1176,49 @@ static void draw_name(void)
     g_dim(a);
     g_text(120.0f, y, name, size, maxf(3.0f, size * 0.13f), 1.0f, 1);
     g_dim(1.0f);
+}
+
+/* The grid, with the instrument's name (PRESETS turned, the start, HOME): every instrument in PRESETS' order, two
+ * rows of eight (by number, as PRESETS steps), two letters each; the one in hand filled, the others dim; all in its ink, as the whole screen is.
+ * It comes and goes with the name, over a ground that darkens the picture as much as the grid is there, so neither
+ * appears or goes at once. It sits at the top, or under the knob strip when that is pinned; a knob turned sends it
+ * away with the name (set_knob), so the strip shows. */
+#define GRID_W 25.0f
+#define GRID_H 21.0f
+#define GRID_P 28.0f                             /* from one square to the next */
+#define GRID_G 4.0f                              /* between the rows */
+#define GRID_Y 7.0f                              /* the first row's top; under a pinned knob strip, GRID_Y_HUD */
+#define GRID_Y_HUD 35.0f
+static void draw_grid(void)
+{
+    f32 t = name_t, a, x0 = 120.0f - (7.0f * GRID_P + GRID_W) * 0.5f, y0 = st.hud ? GRID_Y_HUD : GRID_Y;
+    int p, here, rows = (NINST + 7) / 8;
+    if (t > 1.05f)
+        return;
+    a = t < 0.6f ? 1.0f : 1.0f - smooth01((t - 0.6f) / 0.45f);
+    here = st.inst;
+    g_darken(x0 - 5.0f, y0 - 5.0f, 7.0f * GRID_P + GRID_W + 10.0f, (f32)rows * (GRID_H + GRID_G) - GRID_G + 10.0f, a);
+    g_dim(a);
+    for (p = 0; p < NINST; p++) {
+        const char *code = PRESET_CODE[p];
+        f32 x = x0 + (f32)(p & 7) * GRID_P, y = y0 + (f32)(p >> 3) * (GRID_H + GRID_G), ty = y + (GRID_H - 9.5f) * 0.5f;
+        g_mode(G_MAX);
+        if (p == here) {
+            g_rect(x, y, GRID_W, GRID_H, 1.0f);
+            g_mode(G_PAINT);                     /* the letters cut out of it */
+            g_text(x + GRID_W * 0.5f, ty, code, 9.5f, 1.8f, 0.0f, 1);
+        } else {
+            f32 box[8];
+            box[0] = x + 0.5f; box[1] = y + 0.5f;
+            box[2] = x + GRID_W - 0.5f; box[3] = y + 0.5f;
+            box[4] = x + GRID_W - 0.5f; box[5] = y + GRID_H - 0.5f;
+            box[6] = x + 0.5f; box[7] = y + GRID_H - 0.5f;
+            g_poly(box, 4, 1, 1.2f, 0.3f);
+            g_text(x + GRID_W * 0.5f, ty, code, 9.5f, 1.5f, 0.5f, 1);
+        }
+    }
+    g_dim(1.0f);
+    g_mode(G_MAX);
 }
 
 static APART void draw_still(void)
@@ -1507,6 +1557,7 @@ void ui_frame(uint32_t now_ms)
         draw_hud();
         draw_seq_mark();
         draw_toast();
+        draw_grid();                             /* (before the name: under a pinned strip it reaches the name's top) */
         draw_name();
     } else {
         draw_page();
