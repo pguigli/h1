@@ -24,6 +24,7 @@ extern void (*g_poll_fn)(void);
 
 void g_clear(void);
 void g_fade(int mul256);                                   /* every pixel * mul/256: trails */
+void g_darken(f32 x, f32 y, f32 w, f32 h, f32 k);          /* every pixel in the box * (1 - k): a ground that fades */
 void g_mode(int mode);
 void g_dim(f32 k);                                         /* global multiplier on every later alpha (0..1) */
 void g_origin(f32 ox, f32 oy);                             /* added to every coordinate */

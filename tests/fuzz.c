@@ -310,7 +310,7 @@ static void part_state(int rounds)
     /* a good state comes back, wherever the buffer sits */
     for (k = 1; k < 4; k++) {
         fresh(0);
-        h1_encoder(H1_ENC_PRESET, 3 + k);
+        h1_encoder(H1_ENC_PRESET, h1_instrument_pos(3 + k) - h1_instrument_pos(h1_instrument()));   /* (to 3 + k) */
         memcpy(odd + k, h1_state(&size), size);
         fresh(0);
         if (h1_state_load(odd + k, size) != 0 || h1_instrument() != 3 + k)

@@ -45,7 +45,7 @@ static void go(int msec)
 static int32_t peak_of(int blocks) { int i; peak = 0; for (i = 0; i < blocks; i++) render1(); return peak; }
 static void tap(int b) { h1_button(b, 1); go(40); h1_button(b, 0); go(40); }
 static void note(int key, int msec) { h1_key(key, 1); go(msec); h1_key(key, 0); go(60); }
-static void inst(int i) { h1_encoder(H1_ENC_PRESET, i - h1_instrument()); go(600); }
+static void inst(int i) { h1_encoder(H1_ENC_PRESET, h1_instrument_pos(i) - h1_instrument_pos(h1_instrument())); go(600); }
 static void hold_home(void) { h1_button(H1_BTN_HOME, 1); go(800); h1_button(H1_BTN_HOME, 0); go(40); }
 static double win(int msec) { energy = 0; go(msec); return energy; }
 static int seq_running(void)

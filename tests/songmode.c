@@ -29,7 +29,7 @@ static void go(int msec)
 }
 static void tap(int b) { h1_button(b, 1); go(40); h1_button(b, 0); go(40); }
 static void note(int key, int msec) { h1_key(key, 1); go(msec); h1_key(key, 0); go(60); }
-static void inst(int i) { h1_encoder(H1_ENC_PRESET, i - h1_instrument()); go(600); }
+static void inst(int i) { h1_encoder(H1_ENC_PRESET, h1_instrument_pos(i) - h1_instrument_pos(h1_instrument())); go(600); }
 static void play_down(void) { h1_button(H1_BTN_PLAY, 1); go(400); }
 static void play_up(void) { h1_button(H1_BTN_PLAY, 0); go(40); }
 static void lv_tap(int key) { h1_key(key, 1); go(40); h1_key(key, 0); go(40); }   /* (a layer key: mute) */
