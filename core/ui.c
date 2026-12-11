@@ -129,6 +129,7 @@ static int vol_seen = -1;
  * knob, turned without EDIT, comes back through it and picks it up again. */
 static int glob_held = -1;
 static int master_raw = -1;                      /* the knob at the last reading */
+static int batt = -1;                            /* the battery as the port read it last (h1_battery): -1 not known */
 static int edit_at = -1;                         /* the knob when EDIT went down: everything stays there while EDIT is
                                                   * held, so a turn too small to count yet does not move it (#38) */
 /* The volume ring: MASTER's (GLOBAL) or that of the instrument in hand (INSTRUMENT), whichever moved last. */
@@ -615,6 +616,8 @@ int h1_global_volume(void)
         g = e;
     return g;
 }
+
+void h1_battery(int level) { batt = level >= 0 && level <= 4 ? level : -1; }
 
 /* MASTER, as the port reads it. The knob is an analog reading and never quite still: the ring comes up
  * for a real move (over 1.2 % of the travel) and then follows the small ones for a moment after.
@@ -1345,6 +1348,32 @@ static void rsquare(f32 x, f32 y, f32 sz, f32 a)
     g_rect(x, y + 1.0f, sz, sz - 2.0f, a);
 }
 
+/* The battery, on the GLOBAL page: under the panel's squares, right-aligned with them (pixels x 208-227,
+ * y 41-50), above BRIGHT's column. 0-3 bars in an outline with its nub; a plug while a USB host (a computer,
+ * awake) has the FM-1, as no level is read then; nothing before the first reading. */
+#define BATT_X 208.0f
+#define BATT_Y 41.0f
+static void draw_battery(f32 a)
+{
+    int i;
+    if (batt < 0)
+        return;
+    if (batt == 4) {                             /* a plug: two prongs, the body, the cord */
+        g_rect(BATT_X + 12.0f, BATT_Y, 2.0f, 3.0f, a);
+        g_rect(BATT_X + 16.0f, BATT_Y, 2.0f, 3.0f, a);
+        g_rect(BATT_X + 10.0f, BATT_Y + 3.0f, 10.0f, 4.0f, a);
+        g_rect(BATT_X + 14.0f, BATT_Y + 7.0f, 2.0f, 3.0f, a);
+        return;
+    }
+    g_rect(BATT_X, BATT_Y, 18.0f, 1.0f, 0.55f * a);              /* the outline, 18 x 10 */
+    g_rect(BATT_X, BATT_Y + 9.0f, 18.0f, 1.0f, 0.55f * a);
+    g_rect(BATT_X, BATT_Y + 1.0f, 1.0f, 8.0f, 0.55f * a);
+    g_rect(BATT_X + 17.0f, BATT_Y + 1.0f, 1.0f, 8.0f, 0.55f * a);
+    g_rect(BATT_X + 18.0f, BATT_Y + 3.0f, 2.0f, 4.0f, 0.55f * a); /* the nub */
+    for (i = 0; i < batt; i++)                   /* the bars, 4 wide, a pixel apart and from the outline */
+        g_rect(BATT_X + 2.0f + (f32)i * 5.0f, BATT_Y + 2.0f, 4.0f, 6.0f, a);
+}
+
 /* The sequencer's mark, along the very bottom. Loop: a line that fills as the loop goes round.
  * Step: one notch a step, split into bars, a little taller on the beats; a step that holds notes
  * stands up, the one sounding is brightest, and the write cursor blinks under a dot. */
@@ -1416,6 +1445,7 @@ static void draw_page(void)
     if (page == PG_GLO) {                        /* what holding this page's button does */
         put_s(put_s(buf, "HOLD GLO: "), O_CLICK[st.seq[5] < 3 ? st.seq[5] : 0]);
         g_text(13.0f, 43.0f, buf, 8.0f, 1.0f, 0.5f * intro, 0);
+        draw_battery(0.8f * intro);
     }
     if (page == PG_SEQ) {
         /* The sequencer's buttons do three things held or paired, more than the line holds: they go by

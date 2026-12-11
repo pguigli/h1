@@ -33,6 +33,9 @@ void h1_midi_out(void (*fn)(uint8_t status, uint8_t d1, uint8_t d2));
 void h1_master(int level);                       /* where the volume knob stands, 0..1000, every frame. The
                                                   * core shows it (a ring while it turns) and, with EDIT held,
                                                   * takes it as the volume of the instrument in hand */
+void h1_battery(int level);                      /* the battery, every frame: 0 (empty) .. 3 (full) bars, 4 a USB
+                                                  * host has the FM-1 (no level then), -1 not read (nothing is
+                                                  * shown); the GLOBAL page shows it */
 int h1_global_volume(void);                      /* The port owns MASTER's gain and asks this first: -1, the
                                                   * gain follows the knob; 0..1000, it is held there (the knob
                                                   * was last the instrument's and has not come back through
